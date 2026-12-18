@@ -97,7 +97,8 @@ def merge(res):
 
 
 def git(*args, inp=None):
-    return subprocess.run(["git", *args], cwd=HERE, input=inp, env={**os.environ, "GH_CONFIG_DIR": str(HERE / ".gh")}, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=HERE, input=inp, env={**os.environ, "GH_CONFIG_DIR": str(HERE / ".gh")}, capture_output=True, text=True, check=True,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
 
 
 def push():
@@ -111,19 +112,35 @@ def push():
     git("push", "-f", "origin", f"{commit}:refs/heads/data")
 
 
-def main():
-    if "--login" in sys.argv:
-        return login()
-    if datetime.datetime.now(TZ) > END:
-        log("投票已截止，不再更新。可以刪除工作排程 XmasVoteUpdate。")
-        return
+def run_once():
     try:
         msg = merge(scrape())
         push()
         log("OK " + msg)
     except Exception as e:
         log(f"失敗：{e}")
-        sys.exit(1)
+
+
+def main():
+    if "--login" in sys.argv:
+        return login()
+    if datetime.datetime.now(TZ) > END:
+        return
+    if "--loop" not in sys.argv:
+        return run_once()
+    # 常駐模式：只允許一個在跑（用本機 port 當鎖），每 5 分鐘更新一次
+    import socket
+    lock = socket.socket()
+    try:
+        lock.bind(("127.0.0.1", 47613))
+    except OSError:
+        return  # 已經有一個在背景跑了
+    log("背景更新程式啟動")
+    while datetime.datetime.now(TZ) <= END:
+        start = time.time()
+        run_once()
+        time.sleep(max(30, 300 - (time.time() - start)))
+    log("已到 12/24 18:00，停止更新。")
 
 
 if __name__ == "__main__":
