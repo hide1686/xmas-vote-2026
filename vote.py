@@ -13,7 +13,7 @@ DATA = HERE / "data.json"
 HISTORY = HERE / "history.json"
 LOG = HERE / "log.txt"
 START_URL = "https://www.facebook.com/photo/?fbid=1833251508806546&set=pcb.1833257425472621"
-END = datetime.datetime(2026, 12, 24, 13, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
+END = datetime.datetime(2026, 12, 24, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
 CLOUD = bool(os.environ.get("GITHUB_ACTIONS"))
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 
