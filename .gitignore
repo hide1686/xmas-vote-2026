@@ -1,0 +1,7 @@
+chrome-profile/
+history.json
+log.txt
+__pycache__/
+.gh/
+gh-login.txt
+setup.ps1

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖誕寶貝人氣票選 即時觀票</title>
+<meta name="claude:search" content="即時觀票看板，統計托嬰中心聖誕寶貝人氣票選中每位寶寶照片在臉書上的按讚與心情數。頁面上方是前三名頒獎台與截止倒數，下方是全部寶寶的長條排行，可依班級篩選、標記自家寶貝。類似選舉開票看板或投票排行榜。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf3,#0f1d17);--ink:light-dark(#1d1a17,#f3efe7);--mut:light-dark(#6b625a,#a9b5ad);
+--red:#c8102e;--green:light-dark(#0f5b3a,#1f7a50);--gold:#f2b632;--card:light-dark(#ffffff,#172a21);--line:light-dark(#eadfce,#2a3f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:28px 16px 120px}
+.w{max-width:1000px;margin:0 auto;padding:0 16px}
+header .w{padding:0}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 10px;font-weight:900}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;opacity:.95}
+.meta b{font-variant-numeric:tabular-nums}
+.live{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 #f2b63299;animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px #f2b63200}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.bar i{transition:none!important}}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:-96px}
+.pl{background:var(--card);border-radius:16px;padding:16px 10px 0;text-align:center;box-shadow:0 8px 24px #0002;overflow:hidden}
+.pl .rk{font-size:15px;font-weight:700;color:var(--mut)}
+.pl .nm{font-size:clamp(17px,3.6vw,24px);font-weight:900;line-height:1.2;margin:4px 0}
+.pl .v{font-size:clamp(28px,6vw,44px);font-weight:900;color:var(--red);font-variant-numeric:tabular-nums;line-height:1.1}
+.pl .v small{font-size:14px;color:var(--mut);font-weight:700}
+.pl .prize{font-size:13px;color:var(--mut);margin:6px 0 10px}
+.pl .base{background:var(--green);color:#fff;font-weight:900;font-size:22px}
+.p1 .base{height:96px;background:var(--gold);color:#3a2a00}.p2 .base{height:66px}.p3 .base{height:44px}
+.p1{order:2}.p2{order:1}.p3{order:3}
+.base{display:grid;place-items:center}
+.gap{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.gap b{color:var(--red)}
+h2{font-size:24px;margin:32px 0 12px;font-weight:900}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+li .n{font-weight:900;font-size:18px;text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}
+li.top .n{color:var(--red)}
+.who{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.who span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.who em{font-style:normal;font-size:13px;color:var(--green);font-weight:700;margin-left:6px}
+.bar{height:10px;border-radius:5px;background:var(--line);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .6s}
+li.top .bar i{background:var(--red)}
+li.mine{background:light-dark(#fff3cc,#3a3112);border-radius:10px}
+.star{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut);border-radius:50%}
+.star[aria-pressed=true]{color:var(--gold)}
+footer{color:var(--mut);font-size:14px;padding:28px 0 40px;line-height:1.7}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>2026 聖誕寶貝人氣票選<br>即時觀票</h1>
+<div class="meta">
+<span class="live"><span class="dot"></span>更新於 <b id="upd">—</b></span>
+<span>總票數 <b id="sum">—</b></span>
+<span id="cd">—</span>
+</div>
+</div></header>
+
+<div class="w">
+<section class="podium" id="podium"></section>
+<p class="gap" id="gap"></p>
+
+<h2>全部排行</h2>
+<div class="tools" id="tabs"></div>
+<ol id="list"></ol>
+
+<footer>
+約每 5 分鐘自動更新一次，開著頁面會自己換成最新數字。綠色 +數字 是近 1 小時多的票。<br>
+票數 = 每位寶寶個人照片上的「讚＋其他心情」總數；活動封面與留言區的讚不計入。<br>
+投票期間：12/16（三）12:00 至 12/24（四）12:00。點 ☆ 可標記自家寶貝（只存在你的瀏覽器）。<br>
+最終結果以托嬰中心公告為準。<a href="https://www.facebook.com/share/p/1Ho2Eja9cf/">前往活動貼文投票</a>
+</footer>
+</div>
+
+<script type="application/json" id="seed">{"updatedAt":"2026-12-18T12:00:00+08:00","babies":[
+{"id":"1833251508806546","name":"Dodo班 1號","total":116},{"id":"1833251978806499","name":"Dodo班 2號","total":13},{"id":"1833252508806446","name":"Dodo班 3號","total":278},{"id":"1833252135473150","name":"Dodo班 4號","total":143},{"id":"1833252345473129","name":"Dodo班 5號","total":175},
+{"id":"1833252318806465","name":"Solsol班 1號","total":10},{"id":"1833252602139770","name":"Solsol班 2號","total":25},{"id":"1833251642139866","name":"Solsol班 3號","total":11},{"id":"1833251905473173","name":"Solsol班 4號","total":10},{"id":"1833252688806428","name":"Solsol班 5號","total":30},{"id":"1833251518806545","name":"Solsol班 6號","total":10},{"id":"1833252235473140","name":"Solsol班 7號","total":12},{"id":"1833252092139821","name":"Solsol班 8號","total":35},{"id":"1833252168806480","name":"Solsol班 9號","total":217},{"id":"1833252552139775","name":"Solsol班 10號","total":9},
+{"id":"1833252018806495","name":"Lala班 1號","total":27},{"id":"1833251585473205","name":"Lala班 2號","total":46},{"id":"1833252275473136","name":"Lala班 3號","total":22},{"id":"1833251745473189","name":"Lala班 4號","total":44},{"id":"1833252618806435","name":"Lala班 5號","total":10},{"id":"1833252415473122","name":"Lala班 6號","total":12},{"id":"1833252742139756","name":"Lala班 7號","total":63},{"id":"1833252058806491","name":"Lala班 8號","total":45},{"id":"1833252678806429","name":"Lala班 9號","total":216},{"id":"1833251888806508","name":"Lala班 10號","total":237},{"id":"1833252398806457","name":"Lala班 11號","total":12},{"id":"1833251568806540","name":"Lala班 12號","total":24},{"id":"1833251812139849","name":"Lala班 13號","total":128},{"id":"1833251658806531","name":"Lala班 14號","total":169},{"id":"1833251832139847","name":"Lala班 15號","total":17},{"id":"1833252202139810","name":"Lala班 16號","total":26},{"id":"1833251725473191","name":"Lala班 17號","total":117}
+]}</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const END=new Date('2026-12-24T12:00:00+08:00');
+const PRIZES=['我家自然小百科套書（全套60冊）','音樂跳跳馬','兒童刷牙組繪本'];
+const seed=JSON.parse($('seed').textContent);
+let babies=seed.babies.map(b=>({...b})), updatedAt=seed.updatedAt, cls='全部';
+let mine=new Set(); try{mine=new Set(JSON.parse(localStorage.getItem('mine')||'[]'))}catch(e){}
+const klass=n=>(n.match(/^[A-Za-z]+/)||['其他'])[0];
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})};
+
+function ranked(){
+  const s=[...babies].sort((a,b)=>b.total-a.total);
+  let r=0,prev=null; s.forEach((b,i)=>{if(b.total!==prev){r=i+1;prev=b.total}b.rank=r}); return s;
+}
+function render(){
+  const s=ranked(), max=s[0]?.total||1;
+  $('upd').textContent=fmt(updatedAt);
+  $('sum').textContent=s.reduce((a,b)=>a+b.total,0).toLocaleString();
+  $('podium').innerHTML=s.slice(0,3).map((b,i)=>`<div class="pl p${i+1}"><div class="rk">第 ${b.rank} 名</div><div class="nm">${esc(b.name)}</div><div class="v">${b.total}<small> 票</small></div><div class="prize">${esc(PRIZES[i])}</div><div class="base">${i+1}</div></div>`).join('');
+  const g=s[2]&&s[3]?s[2].total-s[3].total:null;
+  $('gap').innerHTML=g==null?'':`第三名 ${esc(s[2].name)} 只領先第四名 ${esc(s[3].name)} <b>${g} 票</b>，前三名競爭${g<=20?'非常激烈':'仍有變數'}。`;
+  const classes=['全部',...new Set(babies.map(b=>klass(b.name)))];
+  if(mine.size) classes.push('我的寶貝');
+  $('tabs').innerHTML=classes.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===cls}">${esc(c)}</button>`).join('');
+  const show=s.filter(b=>cls==='全部'||(cls==='我的寶貝'?mine.has(b.id):klass(b.name)===cls));
+  $('list').innerHTML=show.map(b=>`<li class="${b.rank<=3?'top':''} ${mine.has(b.id)?'mine':''}"><span class="n">${b.rank}</span><div><div class="who"><span>${esc(b.name)}${b.delta>0?`<em>+${b.delta}</em>`:''}</span><span>${b.total} 票</span></div><div class="bar"><i style="width:${(b.total/max*100).toFixed(1)}%"></i></div></div><button class="star" data-id="${esc(b.id)}" aria-pressed="${mine.has(b.id)}" aria-label="標記 ${esc(b.name)}">${mine.has(b.id)?'★':'☆'}</button></li>`).join('');
+}
+function tick(){
+  const ms=END-Date.now();
+  if(ms<=0){$('cd').textContent='投票已截止';return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+  $('cd').textContent=`距截止 ${d} 天 ${h} 小時 ${m} 分`;
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cls=b.dataset.c;render()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const id=b.dataset.id;mine.has(id)?mine.delete(id):mine.add(id);try{localStorage.setItem('mine',JSON.stringify([...mine]))}catch(e){}if(!mine.size&&cls==='我的寶貝')cls='全部';render()});
+render();tick();setInterval(tick,30000);
+const DATA_URL='https://raw.githubusercontent.com/hide1686/xmas-vote-2026/data/data.json';
+async function load(){
+  try{
+    const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(!Array.isArray(d.babies)||!d.babies.length)return;
+    babies=d.babies.map(b=>({id:String(b.id),name:String(b.name),total:Number(b.total)||0,delta:Number(b.delta)||0}));
+    updatedAt=d.updatedAt;render();
+  }catch(e){}
+}
+load();setInterval(load,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
